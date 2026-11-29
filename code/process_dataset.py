@@ -35,7 +35,16 @@ def load_dataset(csv):
 
 
 def process_sample(args):
-    
+    """
+    Process a single sample taken from the BigVul dataset, extracting the
+    Data Dependency Graph (DDG), Control Dependency Graph (CPG), and Plain Text
+    through Joern
+
+    :param args: arguments taken as input for the specified sample, these are automatically given
+    through the process_dataset function
+    :return: True if it succeded, False otherwise
+    """
+
     idx, func_before, label_idx, outputNpyDir, baseDir = args
     workDir = os.path.join(baseDir, f"task_{idx}")
     os.makedirs(workDir, exist_ok=True)
@@ -141,47 +150,6 @@ def process_dataset(df, outputNpyDir, max_samples=10000):
     elapsed = time.time() - start_t
     print(f"[+] Completed {sum(results)}/{len(results)} samples in {elapsed:.1f}s ({workers} workers).")
     
-    '''
-    for index, row in dfSub.iterrows():
-        source = row['func_before']
-        label = row['vul']
-
-        # Writing the dataframe's string code into a tmp file
-        tmp_filename = f"tmp_sample_{index}.c"
-        with open(tmp_filename, "w", encoding="utf-8") as f:
-            f.write(source)
-
-
-        print(f"\n----------------------------------------")
-        print(f"Processing Big-Vul Index {index} (Label: {label})")
-
-        try: 
-            success = joernPipeline(tmp_filename)
-            if not success:
-                print(f"[-] Joern failed for sample {index}")
-                continue
-
-            lines = read_sourceFile(tmp_filename)
-            cdg = parseDotFiles("export_cdg")
-            ddg = parseDotFiles("export_ddg")
-
-            rgbImage = converter.convert(lines, cdg, ddg)
-
-            label_idx = int(float(label)) if not pd.isna(label) else 1
-            npyName = "bigVul_" + f"idx_{index}_vul_{label_idx}.npy"
-            
-            np.save(os.path.join(outputNpyDir, npyName), rgbImage)
-
-            print(f"[+] Saved tensor: {npyName}")
-
-        except Exception as e:
-            print(f"[-] Error on index {index}: {e}")
-        
-        finally:
-            # Clean up the temporary .c file from disk
-            if os.path.exists(tmp_filename):
-                os.remove(tmp_filename)
-    '''
 def download_dataset():
     """
     Download and extract the BigVul dataset if it's not present inside the repo
